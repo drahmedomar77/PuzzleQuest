@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
@@ -14,14 +16,69 @@ class Ads {
   static InterstitialAd? _interstitial;
   static RewardedAd? _rewarded;
   static int _stageCounter = 0;
+  static bool _started = false;
 
+  /// true بعد الحصول على موافقة المستخدم (إن لزمت) وتهيئة الإعلانات.
+  static final ValueNotifier<bool> ready = ValueNotifier(false);
+
+  /// true إذا كان على المستخدم أن يجد زر «خيارات الخصوصية» في الإعدادات (مستخدمو أوروبا مثلاً).
+  static final ValueNotifier<bool> privacyOptionsRequired = ValueNotifier(false);
+
+  /// يطلب موافقة الإعلانات (UMP) أولاً ثم يهيّئ الإعلانات. إن لم تُضبط رسالة في AdMob أو
+  /// لم يكن المستخدم في منطقة تتطلبها فلا تظهر أي نافذة وتبدأ الإعلانات مباشرة.
   static Future<void> init() async {
-    await MobileAds.instance.initialize();
-    _loadInterstitial();
-    _loadRewarded();
+    final done = Completer<void>();
+    void finish() {
+      if (!done.isCompleted) done.complete();
+    }
+
+    try {
+      ConsentInformation.instance.requestConsentInfoUpdate(
+        ConsentRequestParameters(),
+        () {
+          ConsentForm.loadAndShowConsentFormIfRequired((formError) async {
+            await _afterConsent();
+            finish();
+          });
+        },
+        (error) async {
+          await _afterConsent();
+          finish();
+        },
+      );
+    } catch (_) {
+      await _afterConsent();
+      finish();
+    }
+    await done.future.timeout(const Duration(seconds: 30), onTimeout: () {});
+  }
+
+  static Future<void> _afterConsent() async {
+    try {
+      final status = await ConsentInformation.instance
+          .getPrivacyOptionsRequirementStatus();
+      privacyOptionsRequired.value =
+          status == PrivacyOptionsRequirementStatus.required;
+      final can = await ConsentInformation.instance.canRequestAds();
+      if (can && !_started) {
+        _started = true;
+        await MobileAds.instance.initialize();
+        ready.value = true;
+        _loadInterstitial();
+        _loadRewarded();
+      }
+    } catch (_) {
+      // أي خطأ في الموافقة: لا نعرض إعلانات بدل المخاطرة
+    }
+  }
+
+  /// يفتح نافذة تغيير خيارات الخصوصية (من الإعدادات).
+  static void showPrivacyOptions() {
+    ConsentForm.showPrivacyOptionsForm((formError) {});
   }
 
   static void _loadInterstitial() {
+    if (!ready.value) return;
     InterstitialAd.load(
       adUnitId: kInterstitialId,
       request: const AdRequest(),
@@ -33,6 +90,7 @@ class Ads {
   }
 
   static void _loadRewarded() {
+    if (!ready.value) return;
     RewardedAd.load(
       adUnitId: kRewardedId,
       request: const AdRequest(),
@@ -107,6 +165,21 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
   @override
   void initState() {
     super.initState();
+    if (Ads.ready.value) {
+      _create();
+    } else {
+      Ads.ready.addListener(_onReady);
+    }
+  }
+
+  void _onReady() {
+    if (Ads.ready.value && _ad == null && mounted) {
+      Ads.ready.removeListener(_onReady);
+      _create();
+    }
+  }
+
+  void _create() {
     _ad = BannerAd(
       adUnitId: kBannerId,
       size: AdSize.banner,
@@ -122,6 +195,7 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
 
   @override
   void dispose() {
+    Ads.ready.removeListener(_onReady);
     _ad?.dispose();
     super.dispose();
   }

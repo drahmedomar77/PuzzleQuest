@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'ads.dart';
 import 'quick_logic.dart';
 import 'store.dart';
 import 'widgets.dart';
@@ -106,6 +107,18 @@ class SettingsScreen extends StatelessWidget {
                 title: const Text('شارك التطبيق مع أصدقائك'),
                 onTap: () => _share(context),
               ),
+            ),
+            ValueListenableBuilder<bool>(
+              valueListenable: Ads.privacyOptionsRequired,
+              builder: (context, required, _) => required
+                  ? _Tile(
+                      child: ListTile(
+                        leading: const Icon(Icons.privacy_tip_outlined),
+                        title: const Text('خيارات الخصوصية والإعلانات'),
+                        onTap: Ads.showPrivacyOptions,
+                      ),
+                    )
+                  : const SizedBox.shrink(),
             ),
             _Tile(
               child: ListTile(

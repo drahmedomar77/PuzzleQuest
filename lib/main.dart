@@ -8,8 +8,9 @@ import 'store.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Store.init();
-  Ads.init(); // لا ننتظره حتى لا نؤخر فتح التطبيق
   runApp(const LamaaApp());
+  // بعد أول إطار حتى تتوفر الواجهة لنافذة الموافقة، ولا ننتظره حتى لا نؤخر فتح التطبيق
+  WidgetsBinding.instance.addPostFrameCallback((_) => Ads.init());
 }
 
 class LamaaApp extends StatelessWidget {
