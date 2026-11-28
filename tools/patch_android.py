@@ -82,4 +82,35 @@ if os.path.isdir("android_res"):
     shutil.copytree("android_res", "android/app/src/main/res", dirs_exist_ok=True)
     print("تم نسخ أيقونة التطبيق")
 
+# توقيع نسخة النشر: يُفعَّل فقط إذا مُرِّر KEYSTORE_PATH (انظر release-aab.yml)
+if os.environ.get("KEYSTORE_PATH"):
+    done = False
+    for gradle in ("android/app/build.gradle.kts",):
+        if not os.path.exists(gradle):
+            continue
+        with open(gradle, encoding="utf-8") as f:
+            g = f.read()
+        block = """    signingConfigs {
+        create("release") {
+            storeFile = file(System.getenv("KEYSTORE_PATH"))
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("KEY_ALIAS")
+            keyPassword = System.getenv("KEY_PASSWORD")
+        }
+    }
+
+"""
+        if "signingConfigs {" not in g and "    buildTypes {" in g:
+            g = g.replace("    buildTypes {", block + "    buildTypes {", 1)
+        g = g.replace(
+            'signingConfig = signingConfigs.getByName("debug")',
+            'signingConfig = signingConfigs.getByName("release")',
+        )
+        with open(gradle, "w", encoding="utf-8") as f:
+            f.write(g)
+        done = 'getByName("release")' in g and 'create("release")' in g
+    if not done:
+        sys.exit("تعذّر إعداد التوقيع في build.gradle.kts - راجع القالب")
+    print("تم إعداد توقيع نسخة النشر")
+
 print("تم تعديل ملفات أندرويد بنجاح")
