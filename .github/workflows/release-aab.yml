@@ -1,0 +1,68 @@
+name: Release AAB (Google Play)
+
+# يُشغَّل يدوياً فقط: Actions > Release AAB > Run workflow
+# يستخدم معرّفات AdMob الحقيقية، فلا تثبّت نتيجته على جهازك للتجربة اليومية.
+on:
+  workflow_dispatch:
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      ADMOB_APP_ID: ca-app-pub-1213862400889542~3385073518
+      ADMOB_BANNER: ca-app-pub-1213862400889542/3806214063
+      # راجع هذا الرقم مرة واحدة في لوحة AdMob (Lamaa Interstitial)
+      ADMOB_INTERSTITIAL: ca-app-pub-1213862400889542/2293821847
+      ADMOB_REWARDED: ca-app-pub-1213862400889542/8832803329
+      APP_ORG: ${{ vars.APP_ORG || 'com.lamaa' }}
+      KEYSTORE_PATH: ${{ github.workspace }}/upload-keystore.jks
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check signing secrets
+        env:
+          KS: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          for v in KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!v}" ]; then echo "Missing secret: $v"; exit 1; fi
+          done
+          if [ -z "$KS" ]; then echo "Missing secret: KEYSTORE_BASE64"; exit 1; fi
+          echo "$KS" | base64 -d > "$KEYSTORE_PATH"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.32.8"
+          channel: stable
+          cache: true
+
+      - name: Generate Android project
+        run: flutter create --platforms=android --org "$APP_ORG" .
+
+      - name: Patch Android files (with release signing)
+        run: python3 tools/patch_android.py
+
+      - name: Remove generated sample test
+        run: rm -rf test
+
+      - run: flutter pub get
+
+      - name: Build release AAB
+        run: >
+          flutter build appbundle --release
+          --build-number=${{ github.run_number }}
+          --dart-define=ADMOB_BANNER=$ADMOB_BANNER
+          --dart-define=ADMOB_INTERSTITIAL=$ADMOB_INTERSTITIAL
+          --dart-define=ADMOB_REWARDED=$ADMOB_REWARDED
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lamaa-aab
+          path: build/app/outputs/bundle/release/app-release.aab
