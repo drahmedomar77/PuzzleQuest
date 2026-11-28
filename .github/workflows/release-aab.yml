@@ -4,16 +4,23 @@ name: Release AAB (Google Play)
 # يستخدم معرّفات AdMob الحقيقية، فلا تثبّت نتيجته على جهازك للتجربة اليومية.
 on:
   workflow_dispatch:
+    inputs:
+      test_ads:
+        description: "إعلانات اختبار Google (true للاختبار المغلق، false لنسخة الإنتاج الحقيقية)"
+        type: boolean
+        default: true
 
 jobs:
   release:
     runs-on: ubuntu-latest
     env:
-      ADMOB_APP_ID: ca-app-pub-1213862400889542~3385073518
-      ADMOB_BANNER: ca-app-pub-1213862400889542/3806214063
+      # test_ads=true (الافتراضي): وحدات اختبار رسمية من Google، آمنة تماماً للمختبرين
+      # test_ads=false: وحداتك الحقيقية (لنسخة الإنتاج فقط)
+      ADMOB_APP_ID: ${{ inputs.test_ads && 'ca-app-pub-3940256099942544~3347511713' || 'ca-app-pub-1213862400889542~3385073518' }}
+      ADMOB_BANNER: ${{ inputs.test_ads && 'ca-app-pub-3940256099942544/6300978111' || 'ca-app-pub-1213862400889542/3806214063' }}
       # راجع هذا الرقم مرة واحدة في لوحة AdMob (Lamaa Interstitial)
-      ADMOB_INTERSTITIAL: ca-app-pub-1213862400889542/2293821847
-      ADMOB_REWARDED: ca-app-pub-1213862400889542/8832803329
+      ADMOB_INTERSTITIAL: ${{ inputs.test_ads && 'ca-app-pub-3940256099942544/1033173712' || 'ca-app-pub-1213862400889542/2293821847' }}
+      ADMOB_REWARDED: ${{ inputs.test_ads && 'ca-app-pub-3940256099942544/5224354917' || 'ca-app-pub-1213862400889542/8832803329' }}
       APP_ORG: ${{ vars.APP_ORG || 'com.lamaa' }}
       KEYSTORE_PATH: ${{ github.workspace }}/upload-keystore.jks
       KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
