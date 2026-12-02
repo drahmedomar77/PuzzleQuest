@@ -3,7 +3,7 @@
 - صلاحيات الإنترنت والميكروفون
 - معرّف تطبيق AdMob (من المتغير ADMOB_APP_ID، الافتراضي معرّف الاختبار)
 - اسم التطبيق على الهاتف
-- الحد الأدنى لإصدار أندرويد 23
+- الحد الأدنى لإصدار أندرويد 24
 - queries لخدمة التعرف على الكلام (أندرويد 11+)
 - أيقونة التطبيق من android_res/
 """
@@ -67,8 +67,8 @@ for gradle in ("android/app/build.gradle.kts", "android/app/build.gradle"):
         continue
     with open(gradle, encoding="utf-8") as f:
         g = f.read()
-    new = re.sub(r"minSdk\s*=\s*flutter\.minSdkVersion", "minSdk = 23", g)
-    new = re.sub(r"minSdkVersion\s+flutter\.minSdkVersion", "minSdkVersion 23", new)
+    new = re.sub(r"minSdk\s*=\s*flutter\.minSdkVersion", "minSdk = 24", g)
+    new = re.sub(r"minSdkVersion\s+flutter\.minSdkVersion", "minSdkVersion 24", new)
     if new != g:
         with open(gradle, "w", encoding="utf-8") as f:
             f.write(new)
