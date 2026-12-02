@@ -69,6 +69,11 @@ for gradle in ("android/app/build.gradle.kts", "android/app/build.gradle"):
         g = f.read()
     new = re.sub(r"minSdk\s*=\s*flutter\.minSdkVersion", "minSdk = 24", g)
     new = re.sub(r"minSdkVersion\s+flutter\.minSdkVersion", "minSdkVersion 24", new)
+    # Google Play يتطلب targetSdk 36
+    new = re.sub(r"targetSdk\s*=\s*flutter\.targetSdkVersion", "targetSdk = 36", new)
+    new = re.sub(r"targetSdkVersion\s+flutter\.targetSdkVersion", "targetSdkVersion 36", new)
+    new = re.sub(r"compileSdk\s*=\s*flutter\.compileSdkVersion", "compileSdk = 36", new)
+    new = re.sub(r"compileSdkVersion\s+flutter\.compileSdkVersion", "compileSdkVersion 36", new)
     if new != g:
         with open(gradle, "w", encoding="utf-8") as f:
             f.write(new)
@@ -114,3 +119,13 @@ if os.environ.get("KEYSTORE_PATH"):
     print("تم إعداد توقيع نسخة النشر")
 
 print("تم تعديل ملفات أندرويد بنجاح")
+
+# السماح لـ AGP الأقدم بالبناء على compileSdk 36
+props = "android/gradle.properties"
+if os.path.exists(props):
+    with open(props, encoding="utf-8") as f:
+        t = f.read()
+    if "suppressUnsupportedCompileSdk" not in t:
+        with open(props, "a", encoding="utf-8") as f:
+            f.write("\nandroid.suppressUnsupportedCompileSdk=36\n")
+    print("gradle.properties: suppressUnsupportedCompileSdk set")
