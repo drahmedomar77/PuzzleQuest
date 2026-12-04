@@ -4,7 +4,8 @@ import 'questions.dart';
 import 'widgets.dart';
 
 /// لوحة الأسئلة المرئية: معادلات الرموز ومربعات الأرقام.
-/// تُعرض دائماً من اليسار لليمين لأن الرموز والأرقام لا تتبع اتجاه العربية.
+/// مربعات الأرقام تُعرض من اليمين لليسار (أول رقم عند اليمين) لتوافق القراءة العربية،
+/// وفي صف واحد دائماً. أما معادلات الرموز فتبقى من اليسار لليمين.
 class QuestionVisual extends StatelessWidget {
   final QKind kind;
   final List<String> items;
@@ -13,7 +14,8 @@ class QuestionVisual extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Directionality(
-      textDirection: TextDirection.ltr,
+      textDirection:
+          kind == QKind.tiles ? TextDirection.rtl : TextDirection.ltr,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
@@ -27,21 +29,27 @@ class QuestionVisual extends StatelessWidget {
   }
 
   Widget _tiles() {
-    return Wrap(
-      alignment: WrapAlignment.center,
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (var i = 0; i < items.length; i++)
-          _tile(items[i], items[i] == '?'),
-      ],
-    );
+    return LayoutBuilder(builder: (context, c) {
+      const gap = 6.0;
+      final n = items.length;
+      final size =
+          ((c.maxWidth - gap * (n - 1)) / n).clamp(28.0, 52.0).toDouble();
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 0; i < n; i++) ...[
+            if (i > 0) const SizedBox(width: gap),
+            _tile(items[i], items[i] == '?', size),
+          ],
+        ],
+      );
+    });
   }
 
-  Widget _tile(String s, bool unknown) {
+  Widget _tile(String s, bool unknown, double size) {
     return Container(
-      width: 52,
-      height: 52,
+      width: size,
+      height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: unknown ? kGold : Colors.white.withValues(alpha: 0.12),
