@@ -6,6 +6,7 @@ import 'sfx.dart';
 import 'stage_map_screen.dart';
 import 'stages.dart';
 import 'store.dart';
+import 'visual_widgets.dart';
 import 'widgets.dart';
 
 String rankFor(int stars) {
@@ -42,6 +43,10 @@ class HomeScreen extends StatelessWidget {
             children: [
               Text(q.text,
                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              if (q.kind == QKind.equation || q.kind == QKind.tiles) ...[
+                const SizedBox(height: 12),
+                QuestionVisual(kind: q.kind, items: q.visual),
+              ],
               const SizedBox(height: 10),
               for (var i = 0; i < q.options.length; i++)
                 Padding(
