@@ -20,9 +20,9 @@ extension TierX on Tier {
 
   /// الوقت المسموح لكل سؤال بالثواني
   int get seconds => switch (this) {
-        Tier.easy => 25,
-        Tier.medium => 20,
-        Tier.hard => 15,
+        Tier.easy => 30,
+        Tier.medium => 40,
+        Tier.hard => 60,
       };
 }
 
