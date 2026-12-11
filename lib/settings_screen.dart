@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'ads.dart';
 import 'quick_logic.dart';
@@ -19,6 +20,44 @@ class SettingsScreen extends StatelessWidget {
     } catch (_) {
       if (context.mounted) showSnack(context, 'تعذّرت المشاركة، حاول مرة أخرى');
     }
+  }
+
+  Future<void> _rate(BuildContext context) async {
+    const id = 'com.lamaa.lamaa_app';
+    var ok = false;
+    try {
+      ok = await launchUrl(Uri.parse('market://details?id=$id'),
+          mode: LaunchMode.externalApplication);
+    } catch (_) {}
+    if (!ok) {
+      try {
+        ok = await launchUrl(
+            Uri.parse('https://play.google.com/store/apps/details?id=$id'),
+            mode: LaunchMode.externalApplication);
+      } catch (_) {}
+    }
+    if (!ok && context.mounted) {
+      showSnack(context, 'تعذّر فتح متجر Google Play');
+    }
+  }
+
+  void _levels(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('مستويات الصعوبة'),
+        content: const Text(
+            '🟢 سهل: ألغاز مباشرة، ومدة السؤال 30 ثانية.\n\n'
+            '🟡 متوسط: تحتاج تفكيراً أكثر، ومدة السؤال 40 ثانية.\n\n'
+            '🔴 صعب: ألغاز تحتاج تركيزاً وخطوات متعددة، ومدة السؤال 60 ثانية.\n\n'
+            'تتدرج المراحل من السهل إلى الصعب، وتفتح المرحلة التالية بجمع النجوم.',
+            style: TextStyle(height: 1.6)),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(c), child: const Text('حسناً')),
+        ],
+      ),
+    );
   }
 
   Future<void> _reset(BuildContext context) async {
@@ -106,6 +145,21 @@ class SettingsScreen extends StatelessWidget {
                 leading: const Icon(Icons.ios_share),
                 title: const Text('شارك التطبيق مع أصدقائك'),
                 onTap: () => _share(context),
+              ),
+            ),
+            _Tile(
+              child: ListTile(
+                leading: const Icon(Icons.star_rate_rounded),
+                title: const Text('قيّم التطبيق'),
+                subtitle: const Text('رأيك يساعدنا على التطوير'),
+                onTap: () => _rate(context),
+              ),
+            ),
+            _Tile(
+              child: ListTile(
+                leading: const Icon(Icons.stairs_outlined),
+                title: const Text('مستويات الصعوبة'),
+                onTap: () => _levels(context),
               ),
             ),
             ValueListenableBuilder<bool>(
