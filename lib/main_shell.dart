@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'achievements.dart';
 import 'achievements_screen.dart';
@@ -34,8 +35,41 @@ class _MainShellState extends State<MainShell> {
     super.dispose();
   }
 
+  Future<void> _onBack() async {
+    if (_tab != 0) {
+      setState(() => _tab = 0);
+      return;
+    }
+    final exit = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('هل تريد الخروج؟'),
+        content: const Text('تقدمك محفوظ على جهازك.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: const Text('البقاء')),
+          FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: const Text('خروج')),
+        ],
+      ),
+    );
+    if (exit == true) SystemNavigator.pop();
+  }
+
   @override
   Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _onBack();
+      },
+      child: _scaffold(context),
+    );
+  }
+
+  Widget _scaffold(BuildContext context) {
     return Scaffold(
       backgroundColor: kBgBottom,
       body: IndexedStack(
