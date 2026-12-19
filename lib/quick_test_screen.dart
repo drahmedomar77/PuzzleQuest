@@ -32,6 +32,9 @@ class _QuickTestScreenState extends State<QuickTestScreen> {
   QuickResult? _result;
   bool _newBest = false;
   int _coins = 0;
+  // تغذية راجعة قصيرة بعد كل إجابة (لا تُحتسب ضمن زمن المستخدم)
+  bool _locked = false;
+  int? _picked;
 
   @override
   void dispose() {
@@ -44,6 +47,8 @@ class _QuickTestScreenState extends State<QuickTestScreen> {
     _answers.clear();
     _i = 0;
     _result = null;
+    _locked = false;
+    _picked = null;
     setState(() => _stage = _Stage.play);
     _beginQuestion();
   }
@@ -63,8 +68,17 @@ class _QuickTestScreenState extends State<QuickTestScreen> {
     });
   }
 
-  void _submit(int picked) {
-    if (_stage != _Stage.play) return;
+  Color _optionColor(int k) {
+    final base = Colors.white.withValues(alpha: 0.1);
+    if (!_locked) return base;
+    final ans = _qs[_i].answer;
+    if (k == ans) return Colors.green.withValues(alpha: 0.75);
+    if (k == _picked) return Colors.red.withValues(alpha: 0.75);
+    return base;
+  }
+
+  Future<void> _submit(int picked) async {
+    if (_stage != _Stage.play || _locked) return;
     // يمنع نقرة مزدوجة عرضية من الإجابة على السؤال التالي
     if (picked != -1 && _watch.elapsedMilliseconds < 300) return;
     _timer?.cancel();
@@ -77,6 +91,20 @@ class _QuickTestScreenState extends State<QuickTestScreen> {
       correct: picked == q.answer,
       seconds: min(_watch.elapsedMilliseconds / 1000.0, limit),
     ));
+    // نعرض صحيح/خطأ مع صوت لمدة قصيرة ثم ننتقل (المؤقّت متوقف أثناءها)
+    setState(() {
+      _locked = true;
+      _picked = picked;
+    });
+    if (picked == q.answer) {
+      Sfx.correct();
+    } else {
+      Sfx.wrong();
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 750));
+    if (!mounted) return;
+    _locked = false;
+    _picked = null;
     if (_i + 1 >= _qs.length) {
       _finish();
     } else {
@@ -232,7 +260,7 @@ class _QuickTestScreenState extends State<QuickTestScreen> {
         if (q.kind == QKind.emojiOdd)
           EmojiOptions(
             options: q.options,
-            colorOf: (k) => Colors.white.withValues(alpha: 0.1),
+            colorOf: _optionColor,
             hiddenOf: (k) => false,
             onPick: _submit,
           )
@@ -241,11 +269,11 @@ class _QuickTestScreenState extends State<QuickTestScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Material(
-              color: Colors.white.withValues(alpha: 0.1),
+              color: _optionColor(k),
               borderRadius: BorderRadius.circular(16),
               child: InkWell(
                 borderRadius: BorderRadius.circular(16),
-                onTap: () => _submit(k),
+                onTap: _locked ? null : () => _submit(k),
                 child: Padding(
                   padding:
                       const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
