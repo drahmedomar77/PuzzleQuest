@@ -32,6 +32,7 @@ class _QuickTestScreenState extends State<QuickTestScreen> {
   QuickResult? _result;
   bool _newBest = false;
   int _coins = 0;
+  bool _doubled = false;
   // تغذية راجعة قصيرة بعد كل إجابة (لا تُحتسب ضمن زمن المستخدم)
   bool _locked = false;
   int? _picked;
@@ -123,6 +124,7 @@ class _QuickTestScreenState extends State<QuickTestScreen> {
       _result = r;
       _newBest = isBest;
       _coins = coins;
+      _doubled = false;
       _stage = _Stage.result;
     });
     Sfx.finish();
@@ -333,7 +335,28 @@ class _QuickTestScreenState extends State<QuickTestScreen> {
         const SizedBox(height: 8),
         Center(
             child: StatChip(
-                icon: Icons.bolt, text: '\u200E+$_coins لمعة', color: kGold)),
+                icon: Icons.bolt,
+                text: '\u200E+$_coins لمعة${_doubled ? ' (×2)' : ''}',
+                color: kGold)),
+        if (!_doubled && _coins > 0) ...[
+          const SizedBox(height: 8),
+          Center(
+            child: OutlinedButton.icon(
+              onPressed: () {
+                Ads.showRewarded(
+                  onReward: () async {
+                    await Store.addCoins(_coins);
+                    if (mounted) setState(() => _doubled = true);
+                  },
+                  onUnavailable: () =>
+                      showSnack(context, 'لا يوجد إعلان متاح الآن، جرّب لاحقاً'),
+                );
+              },
+              icon: const Icon(Icons.ondemand_video),
+              label: const Text('ضاعف لمعاتك بمشاهدة إعلان'),
+            ),
+          ),
+        ],
         const SizedBox(height: 14),
         FilledButton.icon(
           onPressed: _share,
