@@ -7,7 +7,8 @@ import 'questions.dart';
 const int kQuickQuestions = 10;
 
 /// ضع هنا رابط التطبيق في Google Play بعد النشر ليُضاف إلى نص المشاركة.
-const String kShareLink = '';
+const String kShareLink =
+    'https://play.google.com/store/apps/details?id=com.lamaa.lamaa_app';
 
 const String kBrand = 'لمعة';
 

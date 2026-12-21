@@ -135,7 +135,7 @@ class _QuickTestScreenState extends State<QuickTestScreen> {
     final r = _result;
     if (r == null) return;
     final text = StringBuffer(
-        'حصلت على ${r.index}/100 في مؤشر $kBrand (${r.band}). هل تستطيع هزيمتي؟ ✨');
+        'حصلت على ${r.index}/100 في مؤشر $kBrand (${r.band}). هل تستطيع هزيمتي؟ ✨\nحمّل التطبيق مجاناً:');
     if (kShareLink.isNotEmpty) text.write('\n$kShareLink');
     try {
       await shareResultCard(r, text.toString());
