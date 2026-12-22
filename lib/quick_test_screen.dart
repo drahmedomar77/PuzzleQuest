@@ -336,7 +336,7 @@ class _QuickTestScreenState extends State<QuickTestScreen> {
         Center(
             child: StatChip(
                 icon: Icons.bolt,
-                text: '\u200E+$_coins لمعة${_doubled ? ' (×2)' : ''}',
+                text: '\u200E+${_doubled ? _coins * 2 : _coins} لمعة${_doubled ? ' (×2)' : ''}',
                 color: kGold)),
         if (!_doubled && _coins > 0) ...[
           const SizedBox(height: 8),
