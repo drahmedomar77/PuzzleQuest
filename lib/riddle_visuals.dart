@@ -19,6 +19,11 @@ class RiddleVisualView extends StatelessWidget {
       RiddleVisual.balls => const _BallsVisual(),
       RiddleVisual.jugs => const _JugsVisual(),
       RiddleVisual.switches => const _SwitchesVisual(),
+      RiddleVisual.guards => const _GuardsVisual(),
+      RiddleVisual.coins => const _CoinsVisual(),
+      RiddleVisual.ropes => const _RopesVisual(),
+      RiddleVisual.hats => const _HatsVisual(),
+      RiddleVisual.cups => const _CupsVisual(),
     };
     if (child == null) return const SizedBox.shrink();
     return Container(
@@ -365,6 +370,199 @@ class _SwitchesVisual extends StatelessWidget {
             const Text('غرفة مغلقة', style: TextStyle(fontSize: 12)),
           ],
         ),
+      ],
+    );
+  }
+}
+
+// ---------- الحارسان ----------
+class _GuardsVisual extends StatelessWidget {
+  const _GuardsVisual();
+
+  Widget _door(String title) {
+    return Expanded(
+      child: Column(
+        children: [
+          const Text('🚪', style: TextStyle(fontSize: 52)),
+          const Text('💂', style: TextStyle(fontSize: 40)),
+          const SizedBox(height: 2),
+          Text(title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            _door('باب (أ)'),
+            _door('باب (ب)'),
+          ],
+        ),
+        const SizedBox(height: 8),
+        const Text('أحدهما للحرية والآخر للهلاك • حارس صادق وحارس كاذب',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Colors.white70, fontSize: 13)),
+      ],
+    );
+  }
+}
+
+// ---------- 9 عملات ----------
+class _CoinsVisual extends StatelessWidget {
+  const _CoinsVisual();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (var i = 1; i <= 9; i++)
+              Container(
+                width: 38,
+                height: 38,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const RadialGradient(
+                      colors: [Color(0xFFFFF59D), Color(0xFFFBC02D)]),
+                  border: Border.all(color: Colors.white54),
+                ),
+                child: Text('$i',
+                    style: const TextStyle(
+                        color: Colors.black87, fontWeight: FontWeight.bold)),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        const Text('⚖️ ميزان بكفتين • وزنتان فقط',
+            style: TextStyle(color: Colors.white70)),
+      ],
+    );
+  }
+}
+
+// ---------- الحبلان ----------
+class _RopesVisual extends StatelessWidget {
+  const _RopesVisual();
+
+  Widget _rope(String label) {
+    // أجزاء بسماكات مختلفة للدلالة على أن الاحتراق غير منتظم
+    const widths = [34.0, 18.0, 42.0, 22.0, 30.0, 16.0, 38.0];
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        children: [
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text('🔥', style: TextStyle(fontSize: 20)),
+                for (var i = 0; i < widths.length; i++)
+                  Container(
+                    width: widths[i],
+                    height: 6 + (i % 3) * 3.0,
+                    color: const Color(0xFFBCAAA4),
+                  ),
+                const Text('🔥', style: TextStyle(fontSize: 20)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(label, style: const TextStyle(fontSize: 13)),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        _rope('حبل ١ • يحترق في ساعة'),
+        _rope('حبل ٢ • يحترق في ساعة'),
+        const Text('سرعة الاحتراق غير منتظمة',
+            style: TextStyle(color: Colors.white70, fontSize: 13)),
+      ],
+    );
+  }
+}
+
+// ---------- القبعات ----------
+class _HatsVisual extends StatelessWidget {
+  const _HatsVisual();
+
+  Widget _prisoner(String name, String sees) {
+    return Expanded(
+      child: Column(
+        children: [
+          const Text('🧍', style: TextStyle(fontSize: 42)),
+          Text(name,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+          Text(sees,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12, color: Colors.white70)),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        const Text('⚪ ⚪ ⚪ ⚫ ⚫',
+            style: TextStyle(fontSize: 26, letterSpacing: 2)),
+        const Text('القبعات الخمس: 3 بيضاء و2 سوداء',
+            style: TextStyle(color: Colors.white70, fontSize: 13)),
+        const SizedBox(height: 10),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _prisoner('الأخير', 'يرى قبعتين'),
+            _prisoner('الأوسط', 'يرى قبعة واحدة'),
+            _prisoner('الأول', 'لا يرى شيئاً'),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+// ---------- الكؤوس ----------
+class _CupsVisual extends StatelessWidget {
+  const _CupsVisual();
+
+  Widget _cup(int n) {
+    return Expanded(
+      child: Column(
+        children: [
+          const Text('🥛', style: TextStyle(fontSize: 50)),
+          Text('كأس $n',
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Row(children: [_cup(1), _cup(2), _cup(3)]),
+        const SizedBox(height: 6),
+        const Text('🔴 الكرة تحت أحد الكؤوس',
+            style: TextStyle(color: Colors.white70, fontSize: 14)),
       ],
     );
   }
