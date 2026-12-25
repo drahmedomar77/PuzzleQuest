@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'brain_riddles.dart';
+import 'brain_riddles_screen.dart';
 import 'questions.dart';
 import 'quick_test_screen.dart';
 import 'sfx.dart';
@@ -128,6 +130,17 @@ class HomeScreen extends StatelessWidget {
                 color: const Color(0xFF7E57C2),
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(
                     builder: (_) => const StageMapScreen(track: Track.iq))),
+              ),
+              const SizedBox(height: 14),
+              _BigCard(
+                icon: Icons.extension,
+                title: 'ألغاز العقول',
+                subtitle: Store.riddlesDone > 0
+                    ? 'أنجزت ${Store.riddlesDone} من ${brainRiddles.length} • بلا مؤقّت'
+                    : 'ألغاز منطقية بوقت مفتوح • الحل بإعلان اختياري',
+                color: const Color(0xFF3949AB),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => const BrainRiddlesScreen())),
               ),
               const SizedBox(height: 14),
               _BigCard(
