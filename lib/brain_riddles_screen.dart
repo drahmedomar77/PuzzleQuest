@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'ads.dart';
 import 'brain_riddles.dart';
+import 'riddle_visuals.dart';
 import 'sfx.dart';
 import 'store.dart';
 import 'widgets.dart';
@@ -162,6 +163,7 @@ class _RiddleScreenState extends State<RiddleScreen> {
             child: Text(r.text,
                 style: const TextStyle(fontSize: 18, height: 1.6)),
           ),
+          RiddleVisualView(kind: r.visual),
           if (r.chips.isNotEmpty) ...[
             const SizedBox(height: 12),
             Wrap(
