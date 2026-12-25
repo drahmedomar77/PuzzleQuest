@@ -123,6 +123,23 @@ class Store {
     tick.value++;
   }
 
+  // ---------- ألغاز العقول ----------
+  static bool riddleDone(String id) => _p.getBool('riddle_$id') ?? false;
+
+  static int get riddlesDone {
+    var n = 0;
+    for (final k in _p.getKeys()) {
+      if (k.startsWith('riddle_') && (_p.getBool(k) ?? false)) n++;
+    }
+    return n;
+  }
+
+  static Future<void> markRiddle(String id) async {
+    if (riddleDone(id)) return;
+    await _p.setBool('riddle_$id', true);
+    tick.value++;
+  }
+
   // ---------- الإنجازات ----------
   static Set<String> get unlockedAchievements =>
       (_p.getStringList('ach') ?? const <String>[]).toSet();
