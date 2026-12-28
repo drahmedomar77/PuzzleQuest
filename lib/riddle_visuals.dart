@@ -547,7 +547,12 @@ class _CupsVisual extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          const Text('🥛', style: TextStyle(fontSize: 50)),
+          SizedBox(
+            width: 70,
+            height: 74,
+            child: CustomPaint(painter: _InvertedCupPainter()),
+          ),
+          const SizedBox(height: 4),
           Text('كأس $n',
               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
         ],
@@ -566,4 +571,57 @@ class _CupsVisual extends StatelessWidget {
       ],
     );
   }
+}
+
+/// كأس مقلوب: القاعدة الضيقة للأعلى والفوهة الواسعة للأسفل.
+class _InvertedCupPainter extends CustomPainter {
+  const _InvertedCupPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final body = Path()
+      ..moveTo(w * 0.18, h * 0.06)
+      ..lineTo(w * 0.82, h * 0.06)
+      ..lineTo(w * 0.96, h * 0.92)
+      ..lineTo(w * 0.04, h * 0.92)
+      ..close();
+    canvas.drawPath(
+      body,
+      Paint()
+        ..shader = const LinearGradient(
+          colors: [Color(0xFFB7D8F5), Color(0xFF6FA8DC)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ).createShader(Offset.zero & size),
+    );
+    canvas.drawPath(
+      body,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..color = Colors.white70,
+    );
+    // لمعة زجاج
+    canvas.drawLine(
+      Offset(w * 0.30, h * 0.22),
+      Offset(w * 0.24, h * 0.72),
+      Paint()
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round
+        ..color = Colors.white54,
+    );
+    // خط الطاولة
+    canvas.drawLine(
+      Offset(0, h * 0.96),
+      Offset(w, h * 0.96),
+      Paint()
+        ..strokeWidth = 3
+        ..color = Colors.white24,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
