@@ -7,6 +7,9 @@ import 'sfx.dart';
 import 'store.dart';
 import 'widgets.dart';
 
+/// لمعات تُمنح عند حل لغز بنفسك لأول مرة
+const int kRiddleReward = 5;
+
 /// قائمة ألغاز العقول
 class BrainRiddlesScreen extends StatelessWidget {
   const BrainRiddlesScreen({super.key});
@@ -113,11 +116,15 @@ class _RiddleScreenState extends State<RiddleScreen> {
     if (_revealed) return;
     if (i == widget.riddle.answer) {
       Sfx.correct();
+      // مكافأة لمعات عند أول حل بنفسه فقط
+      final first = !Store.riddleDone(widget.riddle.id);
       Store.markRiddle(widget.riddle.id);
+      if (first) Store.addCoins(kRiddleReward);
       setState(() {
         _solved = true;
         _revealed = true;
       });
+      if (first) showSnack(context, 'أحسنت! +$kRiddleReward لمعات ✨');
     } else {
       Sfx.wrong();
       setState(() => _wrong.add(i));
