@@ -12,6 +12,7 @@ class Store {
 
   static Future<void> init() async {
     _p = await SharedPreferences.getInstance();
+    await _p.setInt('launches', launches + 1);
     await _touchStreak();
   }
 
@@ -140,6 +141,24 @@ class Store {
     tick.value++;
   }
 
+  // ---------- التذكير اليومي ----------
+  static bool get reminderOn => _p.getBool('reminder') ?? false;
+
+  static Future<void> setReminder(bool v) async {
+    await _p.setBool('reminder', v);
+    tick.value++;
+  }
+
+  /// هل سُئل اللاعب مرة عن التذكير (نسأل مرة واحدة فقط)
+  static bool get reminderAsked => _p.getBool('reminder_asked') ?? false;
+
+  static Future<void> setReminderAsked() async {
+    await _p.setBool('reminder_asked', true);
+  }
+
+  /// عدد مرات فتح التطبيق
+  static int get launches => _p.getInt('launches') ?? 0;
+
   // ---------- الإنجازات ----------
   static Set<String> get unlockedAchievements =>
       (_p.getStringList('ach') ?? const <String>[]).toSet();
@@ -153,11 +172,15 @@ class Store {
   }
 
   // ---------- إعادة الضبط ----------
-  /// يمسح كل التقدم ويُبقي إعداد الصوت.
+  /// يمسح كل التقدم ويُبقي إعدادي الصوت والتذكير.
   static Future<void> resetAll() async {
     final sound = soundOn;
+    final reminder = reminderOn;
+    final asked = reminderAsked;
     await _p.clear();
     await _p.setBool('sound', sound);
+    await _p.setBool('reminder', reminder);
+    await _p.setBool('reminder_asked', asked);
     await _touchStreak();
     tick.value++;
   }
