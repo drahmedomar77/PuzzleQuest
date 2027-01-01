@@ -34,6 +34,27 @@ permissions = """    <uses-permission android:name="android.permission.INTERNET"
 if "android.permission.RECORD_AUDIO" not in m:
     m = m.replace("<application", permissions + "    <application", 1)
 
+# الإشعارات المحلية (التذكير اليومي)
+if "android.permission.POST_NOTIFICATIONS" not in m:
+    notif_perms = """    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+"""
+    m = m.replace("<application", notif_perms + "    <application", 1)
+
+if "ScheduledNotificationReceiver" not in m:
+    receivers = """
+        <receiver android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>
+        <receiver android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
+"""
+    m = m.replace("</application>", receivers + "    </application>", 1)
+
 # اسم التطبيق
 m = re.sub(r'android:label="[^"]*"', f'android:label="{APP_NAME}"', m, count=1)
 
@@ -79,6 +100,25 @@ for gradle in ("android/app/build.gradle.kts", "android/app/build.gradle"):
             f.write(new)
         patched = True
     print(f"{gradle}: minSdk patched = {patched}")
+
+# desugaring: تتطلبه مكتبة الإشعارات المحلية
+gk = "android/app/build.gradle.kts"
+if os.path.exists(gk):
+    with open(gk, encoding="utf-8") as f:
+        g = f.read()
+    if "isCoreLibraryDesugaringEnabled" not in g:
+        g = re.sub(r"(compileOptions\s*\{)",
+                   r"\1\n        isCoreLibraryDesugaringEnabled = true", g, count=1)
+        g += """
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+}
+"""
+        with open(gk, "w", encoding="utf-8") as f:
+            f.write(g)
+        print("تم تفعيل core library desugaring")
+    if "isCoreLibraryDesugaringEnabled = true" not in g:
+        sys.exit("تعذّر تفعيل desugaring في build.gradle.kts - راجع القالب")
 
 # أيقونة التطبيق (adaptive + legacy) من مجلد android_res في جذر المشروع
 import shutil

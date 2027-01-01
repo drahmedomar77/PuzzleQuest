@@ -5,6 +5,7 @@ import 'achievements.dart';
 import 'achievements_screen.dart';
 import 'ads.dart';
 import 'home_screen.dart';
+import 'reminder.dart';
 import 'settings_screen.dart';
 import 'store.dart';
 import 'widgets.dart';
@@ -26,7 +27,40 @@ class _MainShellState extends State<MainShell> {
     super.initState();
     Store.tick.addListener(Achievements.check);
     // فحص أولي يمنح الإنجازات المستحقة لمن لعب قبل هذا التحديث
-    WidgetsBinding.instance.addPostFrameCallback((_) => Achievements.check());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Achievements.check();
+      _askReminder();
+    });
+  }
+
+  /// نسأل مرة واحدة فقط، عند الفتح الثاني فأكثر، إن كان يرغب بتذكير يومي.
+  Future<void> _askReminder() async {
+    if (Store.reminderAsked || Store.reminderOn || Store.launches < 2) return;
+    await Store.setReminderAsked();
+    if (!mounted) return;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('تذكير يومي؟'),
+        content: const Text(
+            'هل تريد إشعاراً لطيفاً يذكّرك بتحدي اليوم إذا غبت عن التطبيق؟\n'
+            'يمكنك إيقافه في أي وقت من الإعدادات.',
+            style: TextStyle(height: 1.6)),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: const Text('لاحقاً')),
+          FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: const Text('نعم، ذكّرني')),
+        ],
+      ),
+    );
+    if (yes != true) return;
+    final ok = await Reminder.enable();
+    if (!ok && mounted) {
+      showSnack(context, 'لم يتم تفعيل التذكير. تأكد من السماح بالإشعارات');
+    }
   }
 
   @override

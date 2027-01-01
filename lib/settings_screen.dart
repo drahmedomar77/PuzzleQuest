@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'ads.dart';
 import 'quick_logic.dart';
+import 'reminder.dart';
 import 'store.dart';
 import 'widgets.dart';
 
@@ -92,7 +93,7 @@ class SettingsScreen extends StatelessWidget {
             'لمعة تطبيق للتسلية والتدريب الذهني.\n\n'
             'مؤشر لمعة ليس مقياساً سريرياً لمعدل الذكاء، ولا نعرض نسباً أو ترتيباً مقارنة بالآخرين.\n\n'
             'يعرض التطبيق إعلانات، ويستخدم الميكروفون في تحدي النطق فقط، ولا يرسل بياناتك الشخصية إلى خوادمنا.\n\n'
-            'تُحفظ نتائجك على جهازك فقط.',
+            'تُحفظ نتائجك على جهازك فقط، والتذكير اليومي (إن فعّلته) إشعار محلي على جهازك.',
             style: TextStyle(height: 1.6)),
         actions: [
           TextButton(
@@ -138,6 +139,27 @@ class SettingsScreen extends StatelessWidget {
                 subtitle: const Text('أصوات الإجابة الصحيحة والخاطئة'),
                 value: Store.soundOn,
                 onChanged: (v) => Store.setSound(v),
+              ),
+            ),
+            _Tile(
+              child: SwitchListTile(
+                secondary: Icon(Store.reminderOn
+                    ? Icons.notifications_active
+                    : Icons.notifications_off_outlined),
+                title: const Text('تذكير يومي'),
+                subtitle: const Text('إشعار يذكّرك بتحدي اليوم إذا غبت عن التطبيق'),
+                value: Store.reminderOn,
+                onChanged: (v) async {
+                  if (v) {
+                    final ok = await Reminder.enable();
+                    if (!ok && context.mounted) {
+                      showSnack(context,
+                          'فعّل إذن الإشعارات للتطبيق من إعدادات الهاتف');
+                    }
+                  } else {
+                    await Reminder.disable();
+                  }
+                },
               ),
             ),
             _Tile(
